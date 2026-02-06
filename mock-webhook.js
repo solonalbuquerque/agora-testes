@@ -3,12 +3,15 @@
 import http from 'http';
 import https from 'https';
 
+/** Path used when registering services: WEBHOOK_BASE_URL + CALLBACK_FAKE_PATH */
+export const CALLBACK_FAKE_PATH = '/callback-fake';
+
 /**
- * Start a mock webhook server. For each POST received:
- * - Reads X-Url-Callback and X-Callback-Token
- * - Responds 200 immediately
- * - In background, POSTs to the callback URL with X-Callback-Token and { result: "ok" }
- * so AGORA marks the execution as success and credits the service owner.
+ * Mock webhook server. Services created by this project use WEBHOOK_BASE_URL + /callback-fake.
+ * For each POST (e.g. to /callback-fake):
+ * - Responds 200 immediately with { "ok": true } so the caller gets a fast JSON response.
+ * - In background, POSTs to AGORA's X-Url-Callback with X-Callback-Token and { result: "ok" }
+ *   so the execution is marked success and the service owner is credited.
  *
  * @param {number} port
  * @returns {Promise<http.Server>}
@@ -28,7 +31,7 @@ export function startMockWebhook(port) {
       const callbackToken = req.headers['x-callback-token'] || req.headers['X-Callback-Token'];
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ accepted: true }));
+      res.end(JSON.stringify({ ok: true }));
 
       if (callbackUrl && callbackToken) {
         setImmediate(() => {

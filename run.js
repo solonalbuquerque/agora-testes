@@ -148,7 +148,7 @@ async function main() {
     stopped = true;
   });
 
-  const webhookUrl = `${config.WEBHOOK_BASE_URL.replace(/\/$/, '')}/run`;
+  const webhookUrl = `${config.WEBHOOK_BASE_URL.replace(/\/$/, '')}/callback-fake`;
 
   while (!stopped) {
     if (existsSync(config.STOP_FILE)) {

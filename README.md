@@ -21,8 +21,8 @@ This repo provides a test environment that exercises the AGORA system with multi
    | `BASE_URL` | AGORA API URL (use `127.0.0.1` on Windows if `localhost` fails) | `http://127.0.0.1:3001` |
    | `ADMIN_TOKEN` | Token for automatic mint (optional; if empty, script prompts for Enter after you mint in Staff) | — |
    | `MINT_CENTS` | Amount in cents for automatic mint on first agent (when `ADMIN_TOKEN` is set) | `100000` |
-   | `WEBHOOK_PORT` | Mock webhook port (created services point to this URL) | `9999` |
-   | `WEBHOOK_BASE_URL` | Webhook base URL (use `http://host.docker.internal:9999` if API runs in Docker and test on host) | `http://localhost:9999` |
+   | `WEBHOOK_PORT` | Mock webhook port (this project listens here) | `9999` |
+   | `WEBHOOK_BASE_URL` | Our webhook base URL. Services are registered with `WEBHOOK_BASE_URL` + `/callback-fake`. When AGORA calls that URL, we respond immediately with `{ "ok": true }` and then notify AGORA’s callback in the background. Use `http://host.docker.internal:9999` if the API runs in Docker and the test on the host. | `http://localhost:9999` |
    | `MAX_AGENTS` | Number of agents to create | `5` |
    | `MAX_TRANSACTIONS` | Cap on transfers between agents | `100` |
    | `MAX_EXECUTIONS` | Cap on service executions | `50` |
@@ -51,7 +51,7 @@ node run.js
 
 ## Flow
 
-1. The script starts the **mock webhook** on the configured port (e.g. 9999).
+1. The script starts the **mock webhook** on the configured port (e.g. 9999). Services are created with our URL + `/callback-fake`; when AGORA hits that endpoint, we return `{ "ok": true }` right away and complete the execution callback in the background.
 2. **Registers** agents (up to `MAX_AGENTS`).
 3. Shows the **first agent’s UUID** and:
    - If `ADMIN_TOKEN` and `MINT_CENTS` are set, performs **automatic mint** for that agent.
@@ -83,7 +83,7 @@ If you did not set automatic mint, after the script shows the first agent’s UU
 ## Project structure
 
 - `run.js` — entry point (config, mock webhook, agent registration, chaos loop, pause/stop, report).
-- `mock-webhook.js` — HTTP server that receives service calls and sends the callback back to the AGORA API.
+- `mock-webhook.js` — HTTP server on `/callback-fake` that receives execution calls from AGORA, responds immediately with `{ "ok": true }`, then POSTs to AGORA’s callback URL so the execution is completed.
 - `lib/auth.js` — HMAC signing for API authentication.
 - `lib/api.js` — API calls (register, mint, balance, transfer, services, execute).
 - `config.example.json` — example config (copy to `config.json`).
