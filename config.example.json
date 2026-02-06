@@ -1,0 +1,17 @@
+{
+  "BASE_URL": "http://localhost:3000",
+  "ADMIN_TOKEN": "",
+  "MINT_CENTS": 100000,
+  "WEBHOOK_PORT": 9999,
+  "WEBHOOK_BASE_URL": "http://localhost:9999",
+  "MAX_AGENTS": 5,
+  "MAX_TRANSACTIONS": 100,
+  "MAX_EXECUTIONS": 50,
+  "MAX_SERVICES": 20,
+  "MAX_DURATION_SEC": 0,
+  "REPORT_INTERVAL_SEC": 5,
+  "PAUSE_FILE": "pause.agora",
+  "STOP_FILE": "stop.agora",
+  "COIN": "AGOTEST",
+  "REPORT_JSON_FILE": "report.json"
+}

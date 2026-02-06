@@ -1,0 +1,14 @@
+{
+  "name": "agora-testes",
+  "version": "1.0.0",
+  "description": "Ambiente de testes caos para AGORA - agentes, transações, serviços e execuções aleatórias",
+  "type": "module",
+  "main": "run.js",
+  "scripts": {
+    "chaos": "node run.js",
+    "start": "node run.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
